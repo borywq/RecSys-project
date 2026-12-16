@@ -107,7 +107,7 @@ def h2(name):
     folder = OUT / "h2" / "count" / name
     folder.mkdir(exist_ok=True, parents=True)
     data = prepare(name)
-    x = matrix(data, 1 if name=="retailrocket" else 7, "count")
+    x = matrix(data, 1 if name=="retailrocket" else 7, "count", prefix_only=True)
     pairs = training_pairs(data)
     valid = cohort(data, 2, 3000 if name=="retailrocket" else None)
     test = cohort(data, 3, 15000 if name=="retailrocket" else None)

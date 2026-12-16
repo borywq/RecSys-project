@@ -108,6 +108,10 @@ def h1(name):
                 common = grid[mode].drop(columns="PPMI").mean(axis=1).idxmax()
                 weights[mode] = dict.fromkeys(vectors, common)
                 weights[mode]["PPMI"] = grid[mode].PPMI.idxmax()
+            # Count40 участвует только в сравнении, не в выборе веса.
+            vectors["Count40"] = project(matrix(data, days, prefix_only=True))
+            for mode in ("all", "new"):
+                weights[mode]["Count40"] = weights[mode]["Count"]
             print(weights, flush=True)
         scores.append(evaluate(data, test, vectors, weights["all"], seed,
                                weights["new"], transitions, baskets))
@@ -123,6 +127,8 @@ def h1(name):
     df = pd.DataFrame(result, columns=["dataset", "mode", "users", "weight", "model",
                                        "ndcg", "count_minus_model", "low", "high"])
     df = df.round(13)
+    df.loc[df.model.isin(["Count","Shuffle","Margin"]), "profile_cut"] = 0.8
+    df.loc[df.model == "Count40", "profile_cut"] = 0.4
     df.to_csv(folder / "summary.csv", index=False)
     return df
 
@@ -130,9 +136,13 @@ def h1(name):
 def h3(name):
     """Сравниваем сдвиг NDCG между настоящим и перемешанным календарём."""
     source = OUT / "h1" / "count" / name
-    if not (source / "users.csv.gz").exists() or not (source / "summary.csv").exists():
-        h1(name)
-    weight = pd.read_csv(source / "summary.csv").query("model == 'Count' and mode == 'all'").weight.iloc[0]
+    path = source / "summary.csv"
+    summary = pd.read_csv(path) if path.exists() else pd.DataFrame()
+    # В старом расчёте H1 профили строились только по первым 40%.
+    current = "profile_cut" in summary and "Count40" in summary.model.values
+    if not current or not (source / "users.csv.gz").exists():
+        summary = h1(name)
+    weight = summary.query("model == 'Count' and mode == 'all'").weight.iloc[0]
     count = average(pd.read_csv(source / "users.csv.gz"), "all")
     data = prepare(name)
     test = cohort(data, 3, sample_size(name, 3))
@@ -182,7 +192,7 @@ def gowalla_hours(independent=False):
 
     result = []
     suffix = "_tuned" if independent else ""
-    for label, x in [("Day", matrix(data, 1)), ("Hour", hours)]:
+    for label, x in [("Day", matrix(data, 1, prefix_only=True)), ("Hour", hours)]:
         print(label, flush=True)
         real = embed(x)
         scores = []
@@ -249,7 +259,7 @@ def diagnostics():
     history["users"] = groups.value_counts()
     history.to_csv(folder/"history.csv", index_label="events")
 
-    # Самый популярный товар и два ближайших соседа в префиксе.
+    # Самый популярный товар и два ближайших соседа до начала валидации.
     anchor = x.sum(axis=1).argmax()
     similarity = real @ real[anchor]
     similarity[anchor] = -1

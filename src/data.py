@@ -148,8 +148,11 @@ def prepare(name):
     return data
 
 
-def matrix(data, days, mode="count"):
-    stop = data["cuts"][1]
+def matrix(data, days, mode="count", *, prefix_only=False):
+    """H1 использует все события до валидации. Для H2 нужен ранний префикс."""
+    boundary = 1 if prefix_only else 2
+    stop = data["cuts"][boundary]
+    assert data["t"][stop-1] < data["bounds"][boundary]
     bins = (data["t"][:stop]-data["bounds"][0]) // (days*DAY)
     x = np.zeros((len(data["names"]), int(bins.max())+1), np.float32)
     # У товаров вне каталога индекс -1. Их нельзя записывать в последнюю строку.
