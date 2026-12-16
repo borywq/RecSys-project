@@ -2,8 +2,14 @@ docs/
 data/
 
 .venv/
+.venv-h1/
 .ipynb_checkpoints/
 __pycache__/
 *.py[cod]
 .DS_Store
 *_pers*
+results/archive/
+results/check/
+*.egg-info/
+.python-local/
+.venv-local/
