@@ -267,8 +267,8 @@ def diagnostics():
     pd.DataFrame(x[items].T, columns=data["names"][items]).to_csv(folder/"neighbors.csv", index=False)
 
 
-def weekly_counts(data):
-    stop = data["cuts"][1]
+def weekly_counts(data, *, prefix_only=True):
+    stop = data["cuts"][1 if prefix_only else 2]
     ids = data["i"][:stop]
     hour = (data["t"][:stop] // 3600000 + 72) % 168  # 01.01.1970 — четверг
     hours = np.zeros((len(data["names"]), 168), np.float32)
