@@ -15,13 +15,13 @@ def paired_ci(per_user, model, control, metric="NDCG@10", *, draws=2000, seed=42
 
 
 def static_amazon():
-    from src.data import load_events, normalize
+    from src.data import load_events, normalize, prepare
     
     # Static Amazon comparison corresponding to table 2 of the progress report.
     out = ROOT/"results"/"archive"/"h1"/"review"/"amazon_static"
     out.mkdir(parents=True, exist_ok=True)
     df = load_events("amazon", start="2018-01-01", end="2023-01-01")
-    a, b = [df.timestamp.iloc[int(len(df)*p)].normalize() for p in (.70,.85)]
+    a, b = pd.to_datetime(prepare("amazon")["bounds"][1:3], unit="ms", utc=True)
     train, test = df[df.timestamp<a], df[df.timestamp>=b]
     print(len(df),df.attrs, a,b, len(train),len(test))
     idx = pd.Index(sorted(train.item_id.unique()))

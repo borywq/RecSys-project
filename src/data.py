@@ -109,7 +109,7 @@ def prepare(name):
     paths = [ROOT / "data" / p for p in FILES[dataset]]
     path = next((p for p in paths if p.exists()), paths[0])
     CACHE.mkdir(parents=True, exist_ok=True)
-    file = CACHE / f"{name}.npz"
+    file = CACHE / f"{name}_801010.npz"
     with path.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if file.exists():
@@ -130,13 +130,14 @@ def prepare(name):
         names = np.asarray(names)
         del df
     t = events.time.to_numpy()
-    bounds = t[0] + (int(t[-1])-int(t[0])+1)*np.array([0,40,80,90,100])//100
+    bounds = t[0] + (int(t[-1])-int(t[0])+1)*np.array([0,80,90,100])//100
     if name in EXTRA:
         # Из-за редких ранних событий режем по квантилям, не разделяя корзину.
-        bounds[1:4] = t[len(t)*np.array([40, 80, 90])//100]
+        bounds[1:3] = t[len(t)*np.array([80, 90])//100]
     cuts = t.searchsorted(bounds)
     item = events.item.to_numpy()
-    freq = np.bincount(item[:cuts[1]], minlength=len(names))
+    stop = cuts[1]
+    freq = np.bincount(item[:stop], minlength=len(names))
     cat = np.flatnonzero(freq)
     if name in ("asin", "beauty", "gowalla"):
         cat = np.sort(cat[np.argsort(-freq[cat], kind="stable")[:20000]])
@@ -148,11 +149,10 @@ def prepare(name):
     return data
 
 
-def matrix(data, days, mode="count", *, prefix_only=False):
-    """H1 использует все события до валидации. Для H2 нужен ранний префикс."""
-    boundary = 1 if prefix_only else 2
-    stop = data["cuts"][boundary]
-    assert data["t"][stop-1] < data["bounds"][boundary]
+def matrix(data, days, mode="count"):
+    """События каталога до начала валидации."""
+    stop = data["cuts"][1]
+    assert data["t"][stop-1] < data["bounds"][1]
     bins = (data["t"][:stop]-data["bounds"][0]) // (days*DAY)
     x = np.zeros((len(data["names"]), int(bins.max())+1), np.float32)
     # У товаров вне каталога индекс -1. Их нельзя записывать в последнюю строку.
@@ -176,12 +176,12 @@ def project(x, rank=16, power=1):
 
 
 def cohort(data, period, limit, baskets=None):
-    """По одному прогнозу на пользователя с историей. 2 — валидация, 3 — тест."""
+    """По одному прогнозу на пользователя с историей. 1 — валидация, 2 — тест."""
     time, user, item = data["t"], data["u"], data["i"]
     lo, hi = data["cuts"][period:period + 2]
     users = np.unique(user[lo:hi][item[lo:hi] >= 0])
     if limit and len(users) > limit:
-        rng = np.random.default_rng(1727 + period)
+        rng = np.random.default_rng(1728 + period)
         users = rng.choice(users, limit, replace=False)
 
     # Сортируем по пользователю, сохраняя порядок событий внутри истории.
@@ -272,15 +272,15 @@ def bin_days(name):
 
 def sample_size(name, period):
     if name in ("retailrocket", "movielens", "gowalla"):
-        return 3000 if period == 2 else 15000
+        return 3000 if period == 1 else 15000
     return None
 
 
 def dataset_stats(name):
     """Доля событий тестового периода внутри каталога и повторы среди целей."""
     data = prepare(name)
-    start = data["cuts"][3]
-    rows = cohort(data, 3, sample_size(name, 3))
+    start = data["cuts"][2]
+    rows = cohort(data, 2, sample_size(name, 2))
     total = sum(len(q[4]) for q in rows)
     repeats = sum(np.isin(q[4], q[3]).sum() for q in rows)
     return dict(dataset=name, catalog=len(data["names"]), users=len(rows),

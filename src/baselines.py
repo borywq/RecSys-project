@@ -6,7 +6,7 @@ from .data import DAY, normalize, bin_days, sample_size
 
 def markov(data):
     # Строка матрицы B — все товары одного пользователя в один момент.
-    stop = data["cuts"][2]
+    stop = data["cuts"][1]
     u, i, t = (data[key][:stop] for key in ("u", "i", "t"))
     pos = np.flatnonzero(i >= 0)
     pos = pos[np.argsort(u[pos], kind="stable")]
@@ -30,7 +30,7 @@ def transition(model, basket, pop):
 
 def ppmi(data, rank=16):
     # Совместное появление у одного пользователя в одном 30-дневном окне.
-    stop = data["cuts"][2]
+    stop = data["cuts"][1]
     u, i, t = (data[key][:stop] for key in ("u", "i", "t"))
     window = (t-t[0]) // (30*DAY)
     keep = i >= 0
@@ -119,9 +119,9 @@ def timefeat(name):
     vectors = [project(x)] + [project(np.random.default_rng(seed).permuted(x, axis=1)) for seed in SEEDS]
     model = markov(data)
     baskets = {}
-    valid = cohort(data, 2, sample_size(name, 2), baskets)
+    valid = cohort(data, 1, sample_size(name, 1), baskets)
     train, labels = time_features(data, valid, baskets, model, vectors)
-    test = cohort(data, 3, sample_size(name, 3), baskets)
+    test = cohort(data, 2, sample_size(name, 2), baskets)
     features, truth = time_features(data, test, baskets, model, vectors)
     # Обучаем логистическую регрессию на валидации. Пропущенные цели дают 0.
     train = np.vstack(train)

@@ -85,9 +85,9 @@ def h1(name):
     data = prepare(name)
     days = bin_days(name)
     x = matrix(data, days, "count")
-    valid = cohort(data, 2, sample_size(name, 2))
+    valid = cohort(data, 1, sample_size(name, 1))
     baskets = {}
-    test = cohort(data, 3, sample_size(name, 3), baskets)
+    test = cohort(data, 2, sample_size(name, 2), baskets)
     print(name, "Markov", flush=True)
     transitions = markov(data)
     print(name, "PPMI", flush=True)
@@ -108,10 +108,6 @@ def h1(name):
                 common = grid[mode].drop(columns="PPMI").mean(axis=1).idxmax()
                 weights[mode] = dict.fromkeys(vectors, common)
                 weights[mode]["PPMI"] = grid[mode].PPMI.idxmax()
-            # Count40 участвует только в сравнении, не в выборе веса.
-            vectors["Count40"] = project(matrix(data, days, prefix_only=True))
-            for mode in ("all", "new"):
-                weights[mode]["Count40"] = weights[mode]["Count"]
             print(weights, flush=True)
         scores.append(evaluate(data, test, vectors, weights["all"], seed,
                                weights["new"], transitions, baskets))
@@ -127,8 +123,6 @@ def h1(name):
     df = pd.DataFrame(result, columns=["dataset", "mode", "users", "weight", "model",
                                        "ndcg", "count_minus_model", "low", "high"])
     df = df.round(13)
-    df.loc[df.model.isin(["Count","Shuffle","Margin"]), "profile_cut"] = 0.8
-    df.loc[df.model == "Count40", "profile_cut"] = 0.4
     df.to_csv(folder / "summary.csv", index=False)
     return df
 
@@ -138,14 +132,12 @@ def h3(name):
     source = OUT / "h1" / "count" / name
     path = source / "summary.csv"
     summary = pd.read_csv(path) if path.exists() else pd.DataFrame()
-    # В старом расчёте H1 профили строились только по первым 40%.
-    current = "profile_cut" in summary and "Count40" in summary.model.values
-    if not current or not (source / "users.csv.gz").exists():
+    if summary.empty or "profile_cut" in summary or not (source / "users.csv.gz").exists():
         summary = h1(name)
     weight = summary.query("model == 'Count' and mode == 'all'").weight.iloc[0]
     count = average(pd.read_csv(source / "users.csv.gz"), "all")
     data = prepare(name)
-    test = cohort(data, 3, sample_size(name, 3))
+    test = cohort(data, 2, sample_size(name, 2))
     days = bin_days(name)
     settings = [("Binary", days, "binary"), ("Log", days, "log_count"), ("Wide", 2*days, "count")]
     frames = []
@@ -183,8 +175,8 @@ def gowalla_hours(independent=False):
     data = prepare("gowalla")
     folder = OUT / "h3" / "count" / "gowalla"
     folder.mkdir(exist_ok=True, parents=True)
-    valid = cohort(data, 2, sample_size("gowalla", 2))
-    test = cohort(data, 3, sample_size("gowalla", 3))
+    valid = cohort(data, 1, sample_size("gowalla", 1))
+    test = cohort(data, 2, sample_size("gowalla", 2))
     hours = weekly_counts(data)
 
     def embed(x):
@@ -192,7 +184,7 @@ def gowalla_hours(independent=False):
 
     result = []
     suffix = "_tuned" if independent else ""
-    for label, x in [("Day", matrix(data, 1, prefix_only=True)), ("Hour", hours)]:
+    for label, x in [("Day", matrix(data, 1)), ("Hour", hours)]:
         print(label, flush=True)
         real = embed(x)
         scores = []
@@ -229,8 +221,8 @@ def diagnostics():
     source = OUT / "h1" / "count" / name
     folder = OUT / "h3" / "count" / name
     weight = pd.read_csv(source / "summary.csv").query("model == 'Count' and mode == 'all'").weight.iloc[0]
-    valid = cohort(data, 2, sample_size(name, 2))
-    test = cohort(data, 3, sample_size(name, 3))
+    valid = cohort(data, 1, sample_size(name, 1))
+    test = cohort(data, 2, sample_size(name, 2))
     scores = []
     for rank, power in [(8, 1), (16, 1), (32, 1), (16, .5), (16, 0)]:
         print(rank, power, flush=True)
@@ -318,7 +310,7 @@ def positive_weight(name, mode):
     weight = grid.loc[grid.index > 0].mean(axis=1).idxmax()
     data = prepare(name)
     x = matrix(data, bin_days(name))
-    test = cohort(data, 3, sample_size(name, 3))
+    test = cohort(data, 2, sample_size(name, 2))
     scores = [evaluate(data, test, profiles(x, seed), weight, seed) for seed in SEEDS]
     table = average(pd.concat(scores), mode)
     diff = table.Count - table.Shuffle

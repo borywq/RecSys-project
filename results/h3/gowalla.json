@@ -2,215 +2,215 @@
   "hours": [
     {
       "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
+      "users": 7110,
+      "weight": 0.5,
       "model": "Profile",
-      "ndcg": 0.0187351065530998,
+      "ndcg": 0.0152961231946777,
       "profile_minus_model": 0.0,
       "low": 0.0,
       "high": 0.0
     },
     {
       "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
+      "users": 7110,
+      "weight": 0.5,
       "model": "Shuffle",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0,
-      "low": 0.0,
-      "high": 0.0
+      "ndcg": 0.0153108631503756,
+      "profile_minus_model": -1.473995569789622e-05,
+      "low": -0.0001185612121393,
+      "high": 7.69737616416724e-05
     },
     {
       "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
+      "users": 7110,
+      "weight": 0.5,
       "model": "Margin",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0,
-      "low": 0.0,
-      "high": 0.0
+      "ndcg": 0.0153159331788423,
+      "profile_minus_model": -1.9809984164554095e-05,
+      "low": -0.0001230650790954,
+      "high": 6.362545095294509e-05
     },
     {
       "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
+      "users": 7110,
+      "weight": 0.5,
       "model": "Random",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0,
-      "low": 0.0,
-      "high": 0.0
+      "ndcg": 0.0151654659479016,
+      "profile_minus_model": 0.0001306572467761,
+      "low": -2.2630506991885948e-05,
+      "high": 0.000289379154713
     },
     {
       "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
+      "users": 7110,
+      "weight": null,
       "model": "Pop",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0,
-      "low": 0.0,
-      "high": 0.0
+      "ndcg": 0.0153062700639158,
+      "profile_minus_model": -1.0146869238050402e-05,
+      "low": -0.000106421189058,
+      "high": 6.573659092164615e-05
     },
     {
       "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": 8.0,
       "model": "Profile",
-      "ndcg": 0.0297465311836538,
+      "ndcg": 0.0231642953599637,
       "profile_minus_model": 0.0,
       "low": 0.0,
       "high": 0.0
     },
     {
       "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": 8.0,
       "model": "Shuffle",
-      "ndcg": 0.0175071810561403,
-      "profile_minus_model": 0.0122393501275135,
-      "low": 0.0107231522723739,
-      "high": 0.0138967329153575
+      "ndcg": 0.0148055001389988,
+      "profile_minus_model": 0.0083587952209649,
+      "low": 0.0069748923897373,
+      "high": 0.0098118164200406
     },
     {
       "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": 8.0,
       "model": "Margin",
-      "ndcg": 0.018526497558474,
-      "profile_minus_model": 0.0112200336251798,
-      "low": 0.0096917241608433,
-      "high": 0.012774663593539
+      "ndcg": 0.0153255830793327,
+      "profile_minus_model": 0.007838712280631,
+      "low": 0.0065314540149964,
+      "high": 0.0092268964012507
     },
     {
       "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": 8.0,
       "model": "Random",
-      "ndcg": 0.0149593165912846,
-      "profile_minus_model": 0.0147872145923692,
-      "low": 0.0128565589817025,
-      "high": 0.0169728151241443
+      "ndcg": 0.0111616885970455,
+      "profile_minus_model": 0.0120026067629181,
+      "low": 0.0101510716280667,
+      "high": 0.01397091196399
     },
     {
       "bins": "Hour",
-      "users": 7288,
-      "weight": 8.0,
+      "users": 7110,
+      "weight": null,
       "model": "Pop",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0110114246305539,
-      "low": 0.0094762365080909,
-      "high": 0.0125351220771164
+      "ndcg": 0.0153062700639158,
+      "profile_minus_model": 0.0078580252960479,
+      "low": 0.0065354317239024,
+      "high": 0.0092595972028645
     }
   ],
   "hours_tuned": [
     {
       "bins": "Day",
-      "users": 7288,
-      "weight": 32.0,
-      "model": "Profile",
-      "ndcg": 0.0212645565621773,
-      "profile_minus_model": 0.0,
-      "low": 0.0,
-      "high": 0.0
-    },
-    {
-      "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
-      "model": "Shuffle",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0025294500090774,
-      "low": 0.0004819620262552,
-      "high": 0.0046323885227135
-    },
-    {
-      "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
-      "model": "Margin",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0025294500090774,
-      "low": 0.0004819620262552,
-      "high": 0.0046323885227135
-    },
-    {
-      "bins": "Day",
-      "users": 7288,
-      "weight": 0.0,
-      "model": "Random",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0025294500090774,
-      "low": 0.0004819620262552,
-      "high": 0.0046323885227135
-    },
-    {
-      "bins": "Day",
-      "users": 7288,
-      "weight": null,
-      "model": "Pop",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0025294500090774,
-      "low": 0.0004819620262552,
-      "high": 0.0046323885227135
-    },
-    {
-      "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": 8.0,
       "model": "Profile",
-      "ndcg": 0.0297465311836538,
+      "ndcg": 0.0169859935282426,
+      "profile_minus_model": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "bins": "Day",
+      "users": 7110,
+      "weight": 0.0,
+      "model": "Shuffle",
+      "ndcg": 0.0153062700639158,
+      "profile_minus_model": 0.0016797234643267,
+      "low": 0.0007987061149827,
+      "high": 0.0026384492316028
+    },
+    {
+      "bins": "Day",
+      "users": 7110,
+      "weight": 8.0,
+      "model": "Margin",
+      "ndcg": 0.0153033625785477,
+      "profile_minus_model": 0.0016826309496948,
+      "low": 0.0007793252901034,
+      "high": 0.0026391487263884
+    },
+    {
+      "bins": "Day",
+      "users": 7110,
+      "weight": 0.5,
+      "model": "Random",
+      "ndcg": 0.0151654659479016,
+      "profile_minus_model": 0.0018205275803409,
+      "low": 0.0009237471027439,
+      "high": 0.0027720653680129
+    },
+    {
+      "bins": "Day",
+      "users": 7110,
+      "weight": null,
+      "model": "Pop",
+      "ndcg": 0.0153062700639158,
+      "profile_minus_model": 0.0016797234643267,
+      "low": 0.0007987061149827,
+      "high": 0.0026384492316028
+    },
+    {
+      "bins": "Hour",
+      "users": 7110,
+      "weight": 8.0,
+      "model": "Profile",
+      "ndcg": 0.0231642953599637,
       "profile_minus_model": 0.0,
       "low": 0.0,
       "high": 0.0
     },
     {
       "bins": "Hour",
-      "users": 7288,
-      "weight": 0.0,
+      "users": 7110,
+      "weight": 8.0,
       "model": "Shuffle",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0110114246305539,
-      "low": 0.0094762365080909,
-      "high": 0.0125351220771164
+      "ndcg": 0.0148055001389988,
+      "profile_minus_model": 0.0083587952209649,
+      "low": 0.0069748923897373,
+      "high": 0.0098118164200406
     },
     {
       "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": 0.5,
       "model": "Margin",
-      "ndcg": 0.0186660616675282,
-      "profile_minus_model": 0.0110804695161256,
-      "low": 0.0095501454776051,
-      "high": 0.0125829606995419
+      "ndcg": 0.0153218858438749,
+      "profile_minus_model": 0.0078424095160888,
+      "low": 0.0065096898683201,
+      "high": 0.0092472879921185
     },
     {
       "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": 0.5,
       "model": "Random",
-      "ndcg": 0.0186505020521117,
-      "profile_minus_model": 0.0110960291315421,
-      "low": 0.0095879423564642,
-      "high": 0.0126458975864901
+      "ndcg": 0.0153616708158834,
+      "profile_minus_model": 0.0078026245440803,
+      "low": 0.0064974992943213,
+      "high": 0.0092089212076629
     },
     {
       "bins": "Hour",
-      "users": 7288,
+      "users": 7110,
       "weight": null,
       "model": "Pop",
-      "ndcg": 0.0187351065530998,
-      "profile_minus_model": 0.0110114246305539,
-      "low": 0.0094762365080909,
-      "high": 0.0125351220771164
+      "ndcg": 0.0153062700639158,
+      "profile_minus_model": 0.0078580252960479,
+      "low": 0.0065354317239024,
+      "high": 0.0092595972028645
     }
   ],
   "hour_vs_day": [
     {
-      "users": 7288,
-      "day": 0.0212645565621773,
-      "hour": 0.0297465311836538,
-      "delta": 0.0084819746214765,
-      "low": 0.0062611482943271,
-      "high": 0.0108958139908045
+      "users": 7110,
+      "day": 0.0169859935282426,
+      "hour": 0.0231642953599637,
+      "delta": 0.0061783018317211,
+      "low": 0.0048006593806118,
+      "high": 0.0075983497480598
     }
   ]
 }

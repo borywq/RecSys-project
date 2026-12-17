@@ -10,17 +10,18 @@ from .h1 import OUT, interval
 
 
 def training_pairs(data, limit=50000):
-    # Берём цели из train. События с одинаковым временем друг друга не видят.
-    lo, hi = data["cuts"][1:3]
+    hi = data["cuts"][1]
     users, times, items = data["u"], data["t"], data["i"]
     valid = np.flatnonzero(items[:hi] >= 0)
     pos = valid[np.argsort(users[valid], kind="stable")]
     first = np.r_[True, (times[pos[1:]] != times[pos[:-1]]) | (users[pos[1:]] != users[pos[:-1]])]
     start = np.flatnonzero(first)
-    start = start[(pos[start] >= lo) & (start > 0)]
+    start = start[start > 0]
     start = start[users[pos[start]] == users[pos[start-1]]]
     rng = np.random.default_rng(42)
     selected = rng.choice(start, min(limit, len(start)), replace=False)
+    assert np.all(times[pos[selected-1]] < times[pos[selected]])
+    assert np.all(times[pos[selected]] < data["bounds"][1])
     # Справа дополняем короткие истории специальным индексом.
     pad = len(data["names"])
     x = np.full((len(selected), 20), pad, dtype=np.int64)
@@ -103,14 +104,16 @@ def score(net, data, rows, pop_weights):
 
 
 def h2(name):
+    """Матрица и обучение используют первые 80% времени."""
     torch.set_num_threads(2)
-    folder = OUT / "h2" / "count" / name
+    folder = OUT / "h2" / "count80" / name
     folder.mkdir(exist_ok=True, parents=True)
     data = prepare(name)
-    x = matrix(data, 1 if name=="retailrocket" else 7, "count", prefix_only=True)
+    x = matrix(data, 1 if name=="retailrocket" else 7, "count")
+    print(name, "матрица", x.shape, "событий", int(x.sum(dtype=np.float64)), flush=True)
     pairs = training_pairs(data)
-    valid = cohort(data, 2, 3000 if name=="retailrocket" else None)
-    test = cohort(data, 3, 15000 if name=="retailrocket" else None)
+    valid = cohort(data, 1, 3000 if name=="retailrocket" else None)
+    test = cohort(data, 2, 15000 if name=="retailrocket" else None)
     print(name,len(pairs[0]),len(valid),len(test),flush=True)
     # Сначала выбираем вес популярности, затем силу штрафа на валидации.
     z = project(x)
@@ -156,3 +159,19 @@ def h2(name):
     df["pop_weight"] = weight
     df.to_csv(folder/"summary.csv",index=False)
     return df
+
+
+def summarize_h2():
+    root = OUT.parent / "h2"
+    root.mkdir(exist_ok=True, parents=True)
+    summaries, grids = [], []
+    for name in ["retailrocket", "lastfm"]:
+        folder = OUT / "h2" / "count80" / name
+        summaries.append(pd.read_csv(folder / "summary.csv"))
+        for file in ["pop.csv", "validation.csv"]:
+            grid = pd.read_csv(folder / file)
+            parameter = grid.columns[0]
+            grid.columns = ["value", "ndcg"]
+            grids.append(grid.assign(dataset=name, parameter=parameter))
+    pd.concat(summaries).to_csv(root / "comparison.csv", index=False)
+    pd.concat(grids).to_csv(root / "validation.csv", index=False)
