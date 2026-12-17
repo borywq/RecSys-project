@@ -8,4 +8,4 @@ All seven models rank only target-half places, using the same held-out users and
 
 Frozen cross-SVD scored **0.06836** NDCG@10 across 4,496 users and **0.05636** on new places across 2,176 users. Frozen SVD scored 0.07886 and 0.05878 on the same cohorts. The cross-SVD head ranked third on NDCG@10 in both cohorts, ahead of the temporal head and all three random controls. Results use one random partition in the source-to-target direction.
 
-Reproduce with `python3 -m src.frozen_bilinear --dataset gowalla`.
+These results use the earlier split from commit `0221cb4`. The current protocol is in [H4](../../../H4.ipynb).

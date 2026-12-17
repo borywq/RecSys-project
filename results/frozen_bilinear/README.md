@@ -30,6 +30,4 @@ The result measures a small temporal signal beyond random place features with ma
 
 [Seven-model comparison on a shared target half](cross_svd/README.md).
 
-## Reproduce
-
-From the repository root, place the SNAP archive at `data/raw/gowalla/loc-gowalla_totalCheckins.txt.gz` and run `python3 -m src.frozen_bilinear` in the project environment.
+These results use the earlier split from commit `0221cb4`. The current protocol is in [H4](../../H4.ipynb).

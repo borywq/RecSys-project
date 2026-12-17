@@ -1,4 +1,4 @@
-"""Frozen-embedding comparisons on Gowalla or Amazon."""
+"""H4 frozen-embedding comparisons."""
 import argparse
 from dataclasses import dataclass
 
@@ -10,11 +10,14 @@ import pandas as pd
 from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import svds
 
-from .data import DISCOUNT, ROOT, SEEDS, cohort, matrix, normalize, prepare, project, sample_size
+from .data import (DATASETS, DISCOUNT, ROOT, SEEDS, bin_days, cohort, matrix,
+                   normalize, prepare, project, sample_size)
 from .h1 import interval, weekly_counts
 
 RANK = 32
-OUTPUT = ROOT / "results" / "frozen_bilinear"
+OUTPUT = ROOT / "results" / "h4"
+ITEM_NAMES = {"gowalla": "places", "amazon": "categories", "lastfm": "artists",
+              "movielens": "films"}
 METRICS = ("NDCG@10", "Recall@10", "MRR@10")
 
 
@@ -111,9 +114,9 @@ def save_results(results, output, dataset, item_name):
 
 
 def cross_svd(y, rows):
-    """Fit an alignment from source-half users to target-half places."""
+    """Fit an alignment from source-half users to target-half items."""
     rng = np.random.default_rng(SEEDS[0])
-    source, target = (np.sort(group) for group in np.split(rng.permutation(y.shape[1]), 2))
+    source, target = (np.sort(group) for group in np.array_split(rng.permutation(y.shape[1]), 2))
     source_matrix = y[:, source]
     supported = np.asarray(source_matrix.getnnz(axis=1) > 0)
     source_u, source_s, _ = svds(source_matrix[supported], k=RANK, random_state=SEEDS[0])
@@ -136,19 +139,18 @@ def cross_svd(y, rows):
         if supported[user] and len(remapped):
             previous = mapping[seen]
             matched.append((time, user, history, previous[previous >= 0], remapped))
-    print(f"Cross-SVD: {supported.sum()} source users, {len(target)} target places, "
+    print(f"Cross-SVD: {supported.sum()} source users, {len(target)} target items, "
           f"{target_matrix[supported].nnz} alignment pairs, {len(matched)} test users.", flush=True)
     return matched, target, users, items, head
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", choices=("gowalla", "amazon"), default="gowalla")
-    dataset = parser.parse_args().dataset
-    output = OUTPUT if dataset == "gowalla" else OUTPUT / dataset
-    item_name = "places" if dataset == "gowalla" else "categories"
+
+def h4(dataset):
+    """Run one dataset with common cohorts for each candidate catalog."""
+    output = OUTPUT / dataset
+    item_name = ITEM_NAMES.get(dataset, "items")
     output.mkdir(parents=True, exist_ok=True)
     data = prepare(dataset)
-    stop = data["cuts"][2]
+    stop = data["cuts"][1]
     users, items = data["u"][:stop], data["i"][:stop]
     keep = items >= 0
     # Compact the user IDs to those with at least one training interaction.
@@ -162,18 +164,16 @@ def main():
     item_vectors = svd_v.T * np.sqrt(s)
     train_users_set = set(train_users)
     rows = [(time, np.searchsorted(train_users, user), history, seen, targets)
-            for time, user, history, seen, targets in cohort(data, 3, sample_size(dataset, 3))
+            for time, user, history, seen, targets in cohort(data, 2, sample_size(dataset, 2))
             if user in train_users_set]
     print(f"Train: {y.shape[0]} users, {y.shape[1]} {item_name}, {y.nnz} pairs. "
           f"Test: {len(rows)} users.", flush=True)
-    counts = (weekly_counts(data, prefix_only=False) if dataset == "gowalla"
-              else matrix(data, days=7))
+    counts = (weekly_counts(data) if dataset == "gowalla"
+              else matrix(data, days=bin_days(dataset)))
     time_vectors = project(normalize(np.log1p(counts)), rank=RANK, power=.5)
     results = {"Raw SVD": evaluate(rows, user_vectors, item_vectors)}
-    matched_results = {}
-    if dataset == "gowalla":
-        matched, target, cross_users, cross_items, cross_head = cross_svd(y, rows)
-        matched_results["Raw SVD"] = evaluate(matched, user_vectors, item_vectors[target])
+    matched, target, cross_users, cross_items, cross_head = cross_svd(y, rows)
+    matched_results = {"Raw SVD": evaluate(matched, user_vectors, item_vectors[target])}
     variants = {"Frozen SVD": item_vectors, "Frozen time": time_vectors}
     for seed in SEEDS:
         rng = np.random.default_rng(seed)
@@ -182,15 +182,19 @@ def main():
         print(f"Fitting {model}", flush=True)
         head = fit_head(y, user_vectors, vectors)
         results[model] = evaluate(rows, user_vectors, vectors, head)
-        if dataset == "gowalla":
-            restricted = Head(head.W, head.user_bias, head.item_bias[target])
-            matched_results[model] = evaluate(matched, user_vectors, vectors[target], restricted)
+        restricted = Head(head.W, head.user_bias, head.item_bias[target])
+        matched_results[model] = evaluate(matched, user_vectors, vectors[target], restricted)
     save_results(results, output, dataset, item_name)
-    if dataset == "gowalla":
-        matched_results["Frozen cross-SVD"] = evaluate(matched, cross_users, cross_items, cross_head)
-        cross_output = output / "cross_svd"
-        cross_output.mkdir(exist_ok=True)
-        save_results(matched_results, cross_output, "Gowalla target half", item_name)
+    matched_results["Frozen cross-SVD"] = evaluate(matched, cross_users, cross_items, cross_head)
+    cross_output = output / "cross_svd"
+    cross_output.mkdir(exist_ok=True)
+    save_results(matched_results, cross_output, f"{dataset} target half", item_name)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", choices=DATASETS, default="gowalla")
+    h4(parser.parse_args().dataset)
 
 
 if __name__ == "__main__":

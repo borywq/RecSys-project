@@ -23,4 +23,4 @@ The temporal head scored below all three random heads on all-category NDCG@10 an
 
 [All-category chart](all_categories.png) · [New-category chart](new_categories.png) · [Full metrics](metrics.csv) · [Paired contrasts](contrasts.csv)
 
-Run `python3 -m src.frozen_bilinear --dataset amazon` from the repository root with the purchase CSV at `data/raw/amazon/amazon-purchases.csv` or `data/Amazon1.0/amazon-purchases.csv`.
+These results use the earlier split from commit `0221cb4`. The current protocol is in [H4](../../../H4.ipynb).

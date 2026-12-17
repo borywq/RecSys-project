@@ -13,3 +13,4 @@ results/check/
 *.egg-info/
 .python-local/
 .venv-local/
+/Leo_read.md
